@@ -26,4 +26,10 @@ CREATE TABLE Transaction (
   Amount NUMERIC(19, 4) NOT NULL, 
   Transaction_Type TEXT NOT NULL CHECK (Transaction_Type in ('Deposit', 'Withdrawal')), 
   Transaction_Date TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP 
-); 
+);
+
+
+
+
+
+
