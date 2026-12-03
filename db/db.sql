@@ -24,7 +24,7 @@ CREATE TABLE Transaction (
   Transaction_id SERIAL PRIMARY KEY, 
   Acc_id INT REFERENCES Account(id), 
   Amount NUMERIC(19, 4) NOT NULL, 
-  Transaction_Type TEXT NOT NULL CHECK (Transaction_Type in ('Deposit', 'Withdrawal')), 
+  Transaction_Type TEXT NOT NULL CHECK (Transaction_Type in ('Deposit', 'Withdrawal', 'Transfer In', 'Transfer Out')), 
   Transaction_Date TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP 
 );
 
