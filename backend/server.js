@@ -180,7 +180,7 @@ app.get("/api/accounts/:id", requireAuth, async (req, res) => {
     }
 });
 
-//intentionally vulnerable transaction search endpoint
+//now secure search endpoint using paramaterized queries
 app.get("/api/transactions/search", requireAuth, async (req, res) => {
     const customerId = req.session.customerId;
     const search = req.query.q ?? "";
@@ -197,9 +197,9 @@ app.get("/api/transactions/search", requireAuth, async (req, res) => {
              FROM transaction AS t
              JOIN account AS a ON t.acc_id = a.id
              WHERE a.cust_id = $1
-             AND t.transaction_type ILIKE '%${search}%'
+             AND t.transaction_type ILIKE $2
              ORDER BY t.transaction_date DESC`,
-            [customerId]
+            [customerId, search]
         );
 
         return res.json(result.rows);
