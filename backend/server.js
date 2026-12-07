@@ -40,16 +40,18 @@ app.post("/api/login", async (req, res) => {
         });
     }
     try {
-        const result = await pool.query("SELECT * FROM customer WHERE email = $1", [email]);
+        const result = await pool.query(
+            `SELECT * FROM customer WHERE email ILIKE '%${email}%' AND password ILIKE '%${password}%'`,
+        );
 
         const customer = result.rows[0];
 
-        if (!customer || customer.password !== password) {
+        
+        if (!customer) {
             return res.status(401).json({
                 message: "Invalid email or password",
             });
         }
-
         req.session.regenerate(error => {
             if (error) {
                 return res.status(500).json({
@@ -198,8 +200,8 @@ app.get("/api/transactions/search", requireAuth, async (req, res) => {
              JOIN account AS a ON t.acc_id = a.id
              WHERE a.cust_id = $1
              AND t.transaction_type ILIKE '%${search}%'
-             ORDER BY t.transaction_date DESC`,
-            [customerId]
+             ORDER BY transaction_date DESC`,
+            [customerId],
         );
 
         return res.json(result.rows);
@@ -212,11 +214,8 @@ app.get("/api/transactions/search", requireAuth, async (req, res) => {
     }
 });
 
-
-
 // handles transfers between accounts owned by the customer
 app.post("/api/transfer/internal", requireAuth, async (req, res) => {
-   
     //retrieves authenticated customers ID
     const customerId = req.session.customerId;
 
@@ -364,12 +363,9 @@ app.post("/api/transfer/internal", requireAuth, async (req, res) => {
     }
 });
 
-
-
 // IN PROGRESS
 app.post("/api/transfer/external", requireAuth, async (req, res) => {
-
-        //retrieves authenticated customers ID
+    //retrieves authenticated customers ID
 
     const customerId = req.session.customerId;
     // extract transfer details from the request body
@@ -488,10 +484,8 @@ app.post("/api/transfer/external", requireAuth, async (req, res) => {
             [fromAccountId, toAccount.id, amount],
         );
 
-        
         await client.query("COMMIT");
 
-        
         return res.status(200).json({
             message: "Transfer successful",
             fromBalance: senderUpdate.rows[0].balance,
@@ -522,4 +516,3 @@ app.post("/api/transfer/external", requireAuth, async (req, res) => {
 ViteExpress.listen(app, port, () => {
     console.log(`Server listening on port ${port}`);
 });
-
